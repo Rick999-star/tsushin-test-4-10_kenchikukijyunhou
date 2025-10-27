@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>実力テスト 第1回 | [4-10_建築基準法] 学習サイト</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Noto Sans JP Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        /* 正解時のスタイル */
+        .correct-answer {
+            border-color: #10B981; /* green-500 */
+            background-color: #F0FDF4; /* green-50 */
+        }
+        /* 不正解時のスタイル */
+        .wrong-answer {
+            border-color: #EF4444; /* red-500 */
+            background-color: #FEF2F2; /* red-50 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <header class="bg-white shadow-md">
+        <div class="container mx-auto px-4 py-6">
+            <h1 class="text-3xl font-bold text-gray-800">実力テスト 第1回 (20問)</h1>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-10">
+        
+        <!-- スコア表示エリア -->
+        <div id="scoreContainer" class="hidden max-w-3xl mx-auto mb-6 p-6 bg-blue-600 text-white rounded-lg shadow-lg">
+            <h2 class="text-3xl font-bold text-center" id="scoreText"></h2>
+        </div>
+
+        <form id="quizForm" class="max-w-3xl mx-auto space-y-6">
+            <!-- 問題はここに動的に挿入されます -->
+        </form>
+        
+        <!-- 採点ボタン -->
+        <div class="max-w-3xl mx-auto text-center mt-10">
+            <button 
+                type="button" 
+                onclick="gradeTest()"
+                class="w-full md:w-auto bg-green-600 text-white font-bold py-4 px-10 rounded-lg shadow-lg hover:bg-green-700 transition duration-300 ease-in-out text-xl transform hover:-translate-y-1">
+                採点する
+            </button>
+        </div>
+
+        <div class="text-center mt-12">
+            <a href="index.html" class="text-blue-600 hover:underline font-medium">&laquo; トップページに戻る</a>
+        </div>
+    </main>
+
+    <script>
+        // 【実力テスト第1回データ】
+        const testData = [
+            {
+                "type": "multiple_choice",
+                "question": "次のうち、「特殊建築物」に該当するものはどれか。",
+                "options": ["一戸建て住宅", "事務所", "商店", "工場"],
+                "answer": "工場"
+            },
+            {
+                "type": "multiple_choice",
+                "question": "次のうち、「建築設備」に該当しないものはどれか。",
+                "options": ["排煙設備", "換気設備", "窓", "避雷針"],
+                "answer": "窓"
+            },
+            {
+                "type": "multiple_choice",
+                "question": "次のうち、「主要構造部」に該当しないものはどれか。",
+                "options": ["柱", "基礎", "屋根", "階段"],
+                "answer": "基礎"
+            },
+            {
+                "type": "multiple_choice",
+                "question": "次のうち、「居室」に該当する可能性が高いものはどれか。",
+                "options": ["住宅の浴室", "住宅のトイレ", "寄宿舎の寝室", "駅のプラットフォーム"],
+                "answer": "寄宿舎の寝室"
+            },
+            {
+                "type": "multiple_choice",
+                "question": "「大規模の修繕」とは、主要構造部の1種類以上について、そのどれくらいを修理することか。",
+                "options": ["すべて", "過半", "1/3以上", "一部"],
+                "answer": "過半"
+            },
+            {
+                "type": "multiple_choice",
+                "question": "換気のための開口部（窓など）に関するルールとして、誤っているものはどれか。",
+                "options": ["換気設備がない居室に必要である。", "床面積の1/20以上の面積が必要である。", "換気設備を設ければ、窓は不要となる場合がある。", "天窓は採光計算上、実際の面積の2倍として扱われる。"],
+                "answer": "天窓は採光計算上、実際の面積の2倍として扱われる。"
+            },
+            {
+                "type": "multiple_choice",
+                "question": "ケーブルが防火区画を貫通する際の措置として、誤っているものはどれか。",
+                "options": ["管と区画のすき間を不燃材料で埋める。", "貫通部分から両側に1m以内の部分を不燃材料で造る。", "措置がないと、ケーブルが導火線の役割を果たす危険がある。", "大臣認定工法は、法律の防火性能より低い基準で認められる。"],
+                "answer": "大臣認定工法は、法律の防火性能より低い基準で認められる。"
+            },
+            {
+                "type": "multiple_choice",
+                "question": "戸建て住宅の階段の蹴上げ（背上げ）の上限として、正しいものはどれか。",
+                "options": ["20cm以下", "23cm以下", "25cm以下", "30cm以下"],
+                "answer": "23cm以下"
+            },
+            {
+                "type": "multiple_choice",
+                "question": "非常用の照明装置の予備電源について、正しい記述はどれか。",
+                "options": ["充電を行わずに30分間点灯できる必要がある。", "充電を行わずに60分間点灯できる必要がある。", "常に充電しながら使用するものである。", "予備電源の設置は任意である。"],
+                "answer": "充電を行わずに30分間点灯できる必要がある。"
+            },
+            {
+                "type": "multiple_choice",
+                "question": "工事が完了した際、「完了検査」を申請するのは誰か。",
+                "options": ["工事施工者", "建築主", "設計者", "建築主事"],
+                "answer": "建築主"
+            },
+            {
+                "type": "fill_in_the_blank",
+                "question": "「特殊建築物」とは、学校や病院のように、＿＿かつ多数の人が利用する用途の建物などを指す。",
+                "answer_keywords": ["不特定"]
+            },
+            {
+                "type": "fill_in_the_blank",
+                "question": "「特殊建築物」の一例として、「百貨店」や「＿＿」がある。",
+                "answer_keywords": ["学校", "体育館", "病院", "劇場", "観覧場", "集会場", "展示場", "市場", "ダンスホール", "遊技場", "公衆浴場", "旅館", "共同住宅", "寄宿舎", "下宿", "工場", "倉庫", "自動車車庫", "危険物の貯蔵場", "と畜場", "火葬場", "汚物処理場"]
+            },
+            {
+                "type": "fill_in_the_blank",
+                "question": "「建築設備」の一例として、「消火設備」や「＿＿」がある。",
+                "answer_keywords": ["電気", "ガス", "給水", "排水", "換気", "暖房", "冷房", "排煙", "汚物処理の設備", "煙突", "昇降機", "避雷針"]
+            },
+            {
+                "type": "fill_in_the_blank",
+                "question": "「主要構造部」の一例として、「柱」や「＿＿」がある。",
+                "answer_keywords": ["壁", "床", "はり", "梁", "屋根", "階段"]
+            },
+            {
+                "type": "fill_in_the_blank",
+                "question": "「＿＿」とは、継続して使用する部屋のことである。",
+                "answer_keywords": ["居室"]
+            },
+            {
+                "type": "fill_in_the_blank",
+                "question": "「建築」とは、新築、増築、＿＿、または移転することである。",
+                "answer_keywords": ["改築"]
+            },
+            {
+                "type": "fill_in_the_blank",
+                "question": "採光計算において、天窓は実際の面積の「＿＿」倍の面積を有するものとして扱われる。",
+                "answer_keywords": ["3", "三"]
+            },
+            {
+                "type": "fill_in_the_blank",
+                "question": "集会場の客用の屋内階段の幅は、「＿＿」cm以上と定められている。",
+                "answer_keywords": ["140"]
+            },
+            {
+                "type": "fill_in_the_blank",
+                "question": "「建築確認申請」は、工事を「＿＿」前に、建築主が申請する。",
+                "answer_keywords": ["始める", "開始する"]
+            },
+            {
+                "type": "fill_in_the_blank",
+                "question": "「完了検査」は、工事が「＿＿」した時に、建築主が申請する。",
+                "answer_keywords": ["完了"]
+            }
+        ];
+
+        // ページ読み込み時にテストを生成
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('quizForm');
+            if (!form) return;
+
+            testData.forEach((q, index) => {
+                const questionIndex = index + 1;
+                let contentHtml = '';
+
+                if (q.type === 'multiple_choice') {
+                    // 4択問題の選択肢
+                    const optionsHtml = q.options.map((option, i) => `
+                        <label class="block p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
+                            <input type="radio" name="q${index}" value="${option}" class="mr-3 text-blue-600 focus:ring-blue-500" required>
+                            ${option}
+                        </label>
+                    `).join('');
+                    contentHtml = `<div class="space-y-3">${optionsHtml}</div>`;
+                
+                } else if (q.type === 'fill_in_the_blank') {
+                    // 穴埋め問題の入力欄
+                    contentHtml = `
+                        <input type="text" name="q${index}" class="w-full md:w-1/2 p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="解答を入力" required>
+                    `;
+                }
+
+                // 穴埋め問題の ＿＿ を入力欄の見た目に置換
+                const questionText = q.question.replace(/＿＿/g, '<span class="inline-block w-32 h-8 bg-gray-200 rounded align-middle mx-1"></span>');
+
+                // 問題カードのHTML
+                const questionCard = `
+                    <div id="q-container-${index}" class="bg-white p-6 rounded-lg shadow-md border-2 border-gray-200 transition-all duration-300">
+                        <p class="text-lg font-bold text-gray-800 mb-5">
+                            <span class="text-blue-600 mr-2">Q${questionIndex}.</span>${questionText}
+                        </p>
+                        
+                        ${contentHtml}
+
+                        <!-- 正解表示エリア (採点後に表示) -->
+                        <div id="result-${index}" class="hidden mt-4 p-3 bg-gray-100 border border-gray-200 rounded-lg">
+                            <!-- ここに正解が入る -->
+                        </div>
+                    </div>
+                `;
+                form.innerHTML += questionCard;
+            });
+        });
+
+        // 採点機能
+        function gradeTest() {
+            let score = 0;
+            const total = testData.length;
+            const form = document.getElementById('quizForm');
+            const formData = new FormData(form);
+
+            testData.forEach((q, index) => {
+                const container = document.getElementById(`q-container-${index}`);
+                const resultEl = document.getElementById(`result-${index}`);
+                let isCorrect = false;
+
+                // スタイルをリセット
+                container.classList.remove('correct-answer', 'wrong-answer', 'border-gray-200');
+
+                if (q.type === 'multiple_choice') {
+                    const userAnswer = formData.get(`q${index}`);
+                    isCorrect = (userAnswer === q.answer);
+                    resultEl.innerHTML = `<span class="font-bold">正解:</span> ${q.answer}`;
+
+                } else if (q.type === 'fill_in_the_blank') {
+                    const userAnswer = (formData.get(`q${index}`) || "").trim(); // ユーザーの解答
+                    // キーワードのいずれかを含んでいれば正解
+                    isCorrect = q.answer_keywords.some(kw => userAnswer.includes(kw));
+                    resultEl.innerHTML = `<span class="font-bold">正解キーワード:</span> ${q.answer_keywords.join(', ')}`;
+                }
+
+                // 正誤に応じてスタイルを適用
+                if (isCorrect) {
+                    score++;
+                    container.classList.add('correct-answer');
+                } else {
+                    container.classList.add('wrong-answer');
+                }
+                
+                resultEl.classList.remove('hidden');
+            });
+
+            // スコアを表示
+            const scoreContainer = document.getElementById('scoreContainer');
+            const scoreText = document.getElementById('scoreText');
+            scoreText.textContent = `あなたのスコア: ${score} / ${total} 点`;
+            scoreContainer.classList.remove('hidden');
+
+            // ページトップにスクロール
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
